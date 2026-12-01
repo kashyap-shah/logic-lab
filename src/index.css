@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/* Theme tokens. Utilities (bg-panel, text-silk, …) point at CSS variables,
+   so switching data-theme on <html> re-themes the whole app at once. */
+@theme inline {
+  --color-board: var(--board);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-silk: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-amber: var(--accent);
+  --color-sig-on: var(--sig-on);
+  --color-sig-off: var(--sig-off);
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* Dark: blueprint navy board, silkscreen-white parts. */
+:root {
+  color-scheme: dark;
+  --board: #162030;
+  --panel: #0e1520;
+  --panel-2: #1b2638;
+  --line: #2a3850;
+  --ink: #e7e2d3;
+  --ink-muted: #8c99ad;
+  --accent: #f2b134;
+  --accent-ink: #1a1205;
+  --btn-hover: #223047;
+  --sig-on: #4ade80;
+  --sig-off: #4b5563;
+}
+
+/* Light: pale drafting-film board, ink-blue parts. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --board: #eef2f6;
+  --panel: #ffffff;
+  --panel-2: #f2f5f9;
+  --line: #d5dce6;
+  --ink: #1d2838;
+  --ink-muted: #5b6879;
+  --accent: #f2b134;
+  --accent-ink: #1a1205;
+  --btn-hover: #e6ebf2;
+  --sig-on: #1fb455;
+  --sig-off: #a3acb9;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  /* Never let a stray wide element make phones zoom the whole app out. */
+  html, body { overflow-x: hidden; }
+  body {
+    @apply bg-panel font-sans text-silk antialiased;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg text { font-family: var(--font-sans); }
+}
+
+@layer components {
+  .btn, .btn-primary, .btn-danger {
+    @apply inline-flex items-center justify-center rounded-md border px-3 py-1.5 text-[13px] leading-none whitespace-nowrap transition-colors
+      disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-10;
+  }
+  .btn { @apply border-line bg-panel-2 text-silk hover:border-muted/60 hover:bg-(--btn-hover); }
+  .btn-primary { @apply border-amber/70 bg-amber font-medium text-(--accent-ink) hover:brightness-105; }
+  .btn-danger { @apply border-line bg-transparent text-muted hover:border-red-400/60 hover:text-red-500; }
+  .btn-ghost { @apply rounded px-1.5 py-0.5 text-muted hover:bg-panel-2 hover:text-silk pointer-coarse:min-h-9 pointer-coarse:min-w-9 pointer-coarse:px-2; }
+  .field { @apply rounded-md border border-line bg-panel-2 px-2 py-1.5 text-[13px] text-silk outline-none focus:border-amber/70 pointer-coarse:min-h-10 pointer-coarse:text-base; }
+}
+
+/* Board details */
+.pin .pin-dot { transition: r 80ms; }
+.pin:hover .pin-dot { r: 5.5; stroke: var(--accent); }
+.pin { cursor: crosshair; }
+.node { cursor: move; }
+.wire { cursor: pointer; }
+.led-on { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sig-on) 85%, transparent)); }
+
+/* Fingers need bigger targets than a mouse pointer. */
+@media (pointer: coarse) {
+  .pin .pin-hit { r: 14px; }
+  .pin .pin-dot { r: 4.5px; }
+}
+
+.hint-in { animation: hint-in 180ms ease-out; }
+@keyframes hint-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+
+.drawer-in-left { animation: drawer-left 200ms ease-out; }
+.drawer-in-right { animation: drawer-right 200ms ease-out; }
+@keyframes drawer-left { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes drawer-right { from { transform: translateX(100%); } to { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hint-in, .drawer-in-left, .drawer-in-right, .pin .pin-dot { animation: none; transition: none; }
+}
